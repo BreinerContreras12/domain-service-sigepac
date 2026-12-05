@@ -1,0 +1,110 @@
+# SIGEPAC · Frontend
+
+Interfaz web para la administración de la plaza cívica. Hecha con **React + Vite + TypeScript**.
+Consume dos servicios: **AuthCore** (login) y **Domain Service** (negocios, deudas, pagos).
+
+## Cómo se conecta con los backends
+
+```
+Navegador ──► http://localhost:5173  (Vite)
+                 │
+                 ├─ /api/auth/**  ──►  AuthCore         :8081   (emite el JWT)
+                 └─ /api/**       ──►  Domain Service   :8082   (valida el JWT y responde)
+```
+
+- El navegador solo habla con **un origen** (`localhost:5173`). Vite reenvía cada petición al servicio que le
+  corresponde (proxy en `vite.config.ts`). Por eso **no hay problemas de CORS** y **no se modificó el código de los backends**.
+- El frontend vive en `frontend/`, fuera de `src/` de Java. Maven no lo compila y las pruebas de ArchUnit no lo ven,
+  así que la arquitectura hexagonal del backend queda intacta. Para el backend, el frontend es solo un cliente
+  más del adaptador REST (igual que `requests.http`).
+
+## Flujo de inicio de sesión
+
+1. El usuario escribe usuario y contraseña → `POST /api/auth/login` (AuthCore).
+2. AuthCore responde `{ token }`: un JWT firmado con `sub` (usuario), `uid`, `roles` y `exp` (vence en 1 hora).
+3. El frontend guarda el token en `sessionStorage` (se borra al cerrar la pestaña).
+4. Cada petición al Domain Service lleva `Authorization: Bearer <token>`. El Domain Service valida la firma
+   con la **misma clave** que usó AuthCore; el frontend nunca conoce esa clave.
+5. Si el token vence o el servidor responde 401, la sesión se cierra sola y se vuelve al login.
+
+## Estructura
+
+```
+src/
+  api/          Comunicación con los servicios (un solo lugar donde se hace fetch)
+    cuentaApi.ts  Contratos de deudas, pagos y estado de cuenta
+    http.ts       Cliente HTTP: agrega el token y traduce los errores a mensajes legibles
+    authApi.ts    Contrato de AuthCore (login)
+    negocioApi.ts Contratos de negocios en el Domain Service (mismos campos que los DTO de Java)
+  auth/         Sesión del usuario
+    AuthContext.tsx  Estado global de la sesión: iniciar, cerrar, vencimiento automático
+    jwt.ts           Lee los datos del token (usuario, roles, vencimiento)
+    RutaProtegida.tsx  Impide entrar a páginas internas sin sesión
+  components/   Piezas reutilizables (Layout, Modal, Confirmacion)
+    cuenta/       Ventanas del estado de cuenta: DeudaModal, PagoModal, ComprobanteModal
+  pages/        Una pantalla por archivo (Login, Inicio, Negocios, …)
+  utils/        Formatos (pesos colombianos) y validaciones de formularios
+  styles.css    Estilos globales y paleta de colores
+```
+
+La idea es la misma separación de responsabilidades del backend: las **páginas** no saben cómo se hace una
+petición HTTP; solo llaman funciones de `api/`. Si cambia una URL o el formato de un error, se toca un solo archivo.
+
+## Pantallas
+
+| Pantalla | Ruta | HU | Endpoint |
+|---|---|---|---|
+| Login | `/login` | — | `POST /api/auth/login` (AuthCore) |
+| Negocios: listado y búsqueda | `/negocios` | HU-11, HU-12 | `GET /api/negocios?nombre&local&documento&conSaldo&incluirInactivos&pagina&tamano` |
+| Registrar negocio | `/negocios/nuevo` | HU-8 | `POST /api/negocios` |
+| Editar negocio | `/negocios/:id/editar` | HU-8 | `GET` y `PUT /api/negocios/{id}` |
+| Dar de baja (ventana de confirmación en el listado) | `/negocios` | HU-8 | `DELETE /api/negocios/{id}` |
+| Estado de cuenta | `/negocios/:id` | HU-10 | `GET /api/negocios/{id}/estado-cuenta` |
+| Registrar / corregir deuda (ventana) | `/negocios/:id` | HU-9 | `POST /api/negocios/{id}/deudas` · `PUT /api/deudas/{id}` |
+| Registrar pago + comprobante (ventana) | `/negocios/:id` | HU-10 | `POST /api/negocios/{id}/pagos` |
+| Anular pago (ventana de confirmación) | `/negocios/:id` | HU-10 | `POST /api/pagos/{id}/anulacion` |
+
+En **Negocios**, los filtros se guardan en la URL (por ejemplo `/negocios?nombre=pan&conSaldo=true`), así que la
+búsqueda sobrevive a una recarga y funciona con los botones atrás/adelante. Los filtros vacíos no se envían, porque
+el backend responde 400 ante un filtro vacío. Local y documento se envían en mayúsculas y buscan coincidencia exacta;
+el nombre busca por "contiene".
+
+**Validaciones del formulario de negocio** (`utils/validacionNegocio.ts`): repiten las reglas de los objetos de valor
+del dominio (`CodigoLocal`, `Documento`, `Propietario`, `Negocio`) para avisar antes de enviar. La regla que manda sigue
+siendo la del backend: si responde 409 (local ocupado, negocio con saldo, negocio inactivo), se muestra su mensaje.
+
+**Baja lógica:** el negocio no se borra; queda `INACTIVO`, conserva su historial y libera el local. Si tiene saldo
+pendiente, el backend responde 409 con el saldo y la ventana lo muestra.
+
+**Estado de cuenta:** el frontend **no calcula saldos ni reparte pagos**. Envía solo fecha y monto; el dominio
+(`AplicacionPagoService`) aplica el pago a las deudas más antiguas primero y devuelve un comprobante con el saldo anterior,
+el nuevo y cada abono. Después de cada operación la página vuelve a pedir el estado de cuenta, así lo que se ve siempre
+coincide con lo que calculó el backend. Los pagos no se editan ni se borran: se anulan y quedan tachados en el historial.
+
+## Cómo ejecutarlo
+
+Requisitos: Node.js 18 o superior, y los dos backends encendidos **con la misma clave JWT**.
+
+```bash
+# 1) AuthCore (puerto 8081)
+JWT_SECRET='<clave compartida de al menos 48 caracteres>' ./gradlew bootRun
+
+# 2) Domain Service (puerto 8082)
+JWT_SECRET='<la misma clave>' mvn spring-boot:run
+
+# 3) Frontend (puerto 5173)
+cd frontend
+npm install
+npm run dev
+```
+
+Abrir http://localhost:5173. AuthCore crea un usuario `admin` al arrancar la primera vez (ver el log de AuthCore).
+
+Si los servicios corren en otra máquina (por ejemplo, EC2):
+
+```bash
+AUTHCORE_URL=http://<ip>:8081 DOMAIN_URL=http://<ip>:8082 npm run dev
+```
+
+> **Importante:** AuthCore y Domain Service deben arrancar con el mismo `JWT_SECRET`. Si no, el login funciona
+> pero el Domain Service responde 401 a todo, porque no reconoce la firma del token.
