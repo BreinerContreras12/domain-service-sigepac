@@ -1,0 +1,89 @@
+# SIGEPAC · Frontend
+
+Interfaz web para la administración de la plaza cívica. Hecha con **React + Vite + TypeScript**.
+Consume dos servicios: **AuthCore** (login) y **Domain Service** (negocios, deudas, pagos).
+
+## Cómo se conecta con los backends
+
+```
+Navegador ──► http://localhost:5173  (Vite)
+                 │
+                 ├─ /api/auth/**  ──►  AuthCore         :8081   (emite el JWT)
+                 └─ /api/**       ──►  Domain Service   :8082   (valida el JWT y responde)
+```
+
+- El navegador solo habla con **un origen** (`localhost:5173`). Vite reenvía cada petición al servicio que le
+  corresponde (proxy en `vite.config.ts`). Por eso **no hay problemas de CORS** y **no se modificó el código de los backends**.
+- El frontend vive en `frontend/`, fuera de `src/` de Java. Maven no lo compila y las pruebas de ArchUnit no lo ven,
+  así que la arquitectura hexagonal del backend queda intacta. Para el backend, el frontend es solo un cliente
+  más del adaptador REST (igual que `requests.http`).
+
+## Flujo de inicio de sesión
+
+1. El usuario escribe usuario y contraseña → `POST /api/auth/login` (AuthCore).
+2. AuthCore responde `{ token }`: un JWT firmado con `sub` (usuario), `uid`, `roles` y `exp` (vence en 1 hora).
+3. El frontend guarda el token en `sessionStorage` (se borra al cerrar la pestaña).
+4. Cada petición al Domain Service lleva `Authorization: Bearer <token>`. El Domain Service valida la firma
+   con la **misma clave** que usó AuthCore; el frontend nunca conoce esa clave.
+5. Si el token vence o el servidor responde 401, la sesión se cierra sola y se vuelve al login.
+
+## Estructura
+
+```
+src/
+  api/          Comunicación con los servicios (un solo lugar donde se hace fetch)
+    http.ts       Cliente HTTP: agrega el token y traduce los errores a mensajes legibles
+    authApi.ts    Contrato de AuthCore (login)
+    negocioApi.ts Contratos de negocios en el Domain Service (mismos campos que los DTO de Java)
+  auth/         Sesión del usuario
+    AuthContext.tsx  Estado global de la sesión: iniciar, cerrar, vencimiento automático
+    jwt.ts           Lee los datos del token (usuario, roles, vencimiento)
+    RutaProtegida.tsx  Impide entrar a páginas internas sin sesión
+  components/   Piezas reutilizables (Layout: barra superior y menú)
+  pages/        Una pantalla por archivo (Login, Inicio, Negocios, …)
+  utils/        Formatos de presentación (pesos colombianos)
+  styles.css    Estilos globales y paleta de colores
+```
+
+La idea es la misma separación de responsabilidades del backend: las **páginas** no saben cómo se hace una
+petición HTTP; solo llaman funciones de `api/`. Si cambia una URL o el formato de un error, se toca un solo archivo.
+
+## Pantallas
+
+| Pantalla | Ruta | HU | Endpoint |
+|---|---|---|---|
+| Login | `/login` | — | `POST /api/auth/login` (AuthCore) |
+| Negocios: listado y búsqueda | `/negocios` | HU-11, HU-12 | `GET /api/negocios?nombre&local&documento&conSaldo&incluirInactivos&pagina&tamano` |
+
+En **Negocios**, los filtros se guardan en la URL (por ejemplo `/negocios?nombre=pan&conSaldo=true`), así que la
+búsqueda sobrevive a una recarga y funciona con los botones atrás/adelante. Los filtros vacíos no se envían, porque
+el backend responde 400 ante un filtro vacío. Local y documento se envían en mayúsculas y buscan coincidencia exacta;
+el nombre busca por "contiene".
+
+## Cómo ejecutarlo
+
+Requisitos: Node.js 18 o superior, y los dos backends encendidos **con la misma clave JWT**.
+
+```bash
+# 1) AuthCore (puerto 8081)
+JWT_SECRET='<clave compartida de al menos 48 caracteres>' ./gradlew bootRun
+
+# 2) Domain Service (puerto 8082)
+JWT_SECRET='<la misma clave>' mvn spring-boot:run
+
+# 3) Frontend (puerto 5173)
+cd frontend
+npm install
+npm run dev
+```
+
+Abrir http://localhost:5173. AuthCore crea un usuario `admin` al arrancar la primera vez (ver el log de AuthCore).
+
+Si los servicios corren en otra máquina (por ejemplo, EC2):
+
+```bash
+AUTHCORE_URL=http://<ip>:8081 DOMAIN_URL=http://<ip>:8082 npm run dev
+```
+
+> **Importante:** AuthCore y Domain Service deben arrancar con el mismo `JWT_SECRET`. Si no, el login funciona
+> pero el Domain Service responde 401 a todo, porque no reconoce la firma del token.
