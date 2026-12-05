@@ -1,19 +1,29 @@
-/* SIGEPAC · estilos globales. Paleta sobria: azul institucional + grises neutros. */
+/*
+ * SIGEPAC · estilos globales.
+ * Paleta tomada del logo: azul (#1307B1) como color principal, rojo (#FF0006) y amarillo (#FFFB02)
+ * como acentos. Los acentos se usan con moderación (franja de la barra, detalles) para mantener un
+ * aspecto formal; los textos de alerta usan tonos más oscuros del mismo rojo para que se lean bien.
+ */
 :root {
-  --azul-900: #13294b;
-  --azul-700: #1f3f6e;
-  --azul-600: #28518a;
-  --azul-50: #eef3f9;
+  --logo-azul: #1307b1;
+  --logo-rojo: #ff0006;
+  --logo-amarillo: #fffb02;
+
+  --azul-900: #0c0675;
+  --azul-700: #1307b1;
+  --azul-600: #2a1fd0;
+  --azul-100: #dcdaf7;
+  --azul-50: #efeefc;
   --gris-900: #1f2933;
   --gris-700: #3e4c59;
   --gris-500: #7b8794;
   --gris-300: #cbd2d9;
   --gris-100: #f3f5f7;
   --blanco: #ffffff;
-  --rojo-700: #9b1c1c;
-  --rojo-50: #fdecec;
-  --ambar-700: #8a5a00;
-  --ambar-50: #fff6e0;
+  --rojo-700: #c4000a;
+  --rojo-50: #fff0f0;
+  --ambar-700: #7a6a00;
+  --ambar-50: #fffde0;
   --verde-700: #1e6b3a;
   --verde-50: #e8f5ed;
 
@@ -31,19 +41,30 @@ body { margin: 0; min-height: 100vh; }
 h1, h2, h3 { margin: 0; font-weight: 600; }
 
 /* ---------- Marca ---------- */
-.marca { display: flex; flex-direction: column; line-height: 1.2; }
-.marca__sigla { font-weight: 700; letter-spacing: 0.08em; font-size: 1.1rem; }
-.marca__texto { font-size: 0.8rem; opacity: 0.8; }
+.marca { display: flex; align-items: center; gap: 0.75rem; line-height: 1.2; }
+.marca__logo { height: 38px; width: auto; display: block; }
+.marca__textos { display: flex; flex-direction: column; }
+.marca__sigla { font-weight: 700; letter-spacing: 0.08em; font-size: 1.1rem; color: var(--azul-700); }
+.marca__texto { font-size: 0.8rem; color: var(--gris-500); }
+.marca--grande { flex-direction: column; gap: 0.6rem; text-align: center; }
+.marca--grande .marca__logo { height: 72px; }
+.marca--grande .marca__sigla { font-size: 1.35rem; }
+
+/* Franja con los tres colores del logo (barra superior y login). */
+.franja-logo {
+  height: 4px;
+  background: linear-gradient(90deg, var(--logo-azul) 0 70%, var(--logo-rojo) 70% 88%, var(--logo-amarillo) 88% 100%);
+}
 
 /* ---------- Estructura ---------- */
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 .barra {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0.75rem 1.5rem; background: var(--azul-900); color: var(--blanco);
+  padding: 0.6rem 1.5rem; background: var(--blanco); color: var(--gris-900);
+  border-bottom: 1px solid var(--gris-300);
 }
 .barra__usuario { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; }
-.barra .boton--secundario { background: transparent; color: var(--blanco); border-color: rgba(255, 255, 255, 0.4); }
-.barra .boton--secundario:hover { background: rgba(255, 255, 255, 0.1); }
+.etiqueta--rol { background: var(--azul-50); color: var(--azul-700); font-weight: 600; }
 
 .app__cuerpo { flex: 1; display: flex; }
 .menu {
@@ -56,7 +77,10 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
   color: var(--gris-700); text-decoration: none; font-weight: 500;
 }
 .menu__enlace:hover { background: var(--gris-100); }
-.menu__enlace.active { background: var(--azul-50); color: var(--azul-700); }
+.menu__enlace.active {
+  background: var(--azul-50); color: var(--azul-700); font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--logo-azul);
+}
 
 .contenido { flex: 1; padding: 1.75rem 2rem; max-width: 1200px; }
 .pagina__titulo { font-size: 1.5rem; color: var(--azul-900); }
@@ -93,7 +117,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
   padding: 0.55rem 0.75rem; border: 1px solid var(--gris-300); border-radius: var(--radio);
   font: inherit; background: var(--blanco);
 }
-.campo__control:focus { outline: 2px solid var(--azul-50); border-color: var(--azul-600); }
+.campo__control:focus { outline: 3px solid var(--azul-100); border-color: var(--azul-700); }
 
 .alerta { padding: 0.7rem 1rem; border-radius: var(--radio); margin-bottom: 1rem; font-size: 0.9rem; border: 1px solid; }
 .alerta--error { background: var(--rojo-50); color: var(--rojo-700); border-color: #f5c2c2; }
@@ -103,13 +127,18 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 /* ---------- Login ---------- */
 .login {
   min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;
-  background: linear-gradient(160deg, var(--azul-900) 0%, var(--azul-700) 100%);
+  background: linear-gradient(160deg, #070442 0%, var(--azul-900) 55%, #1a10a0 100%);
 }
 .login__tarjeta {
   width: 100%; max-width: 380px; background: var(--blanco);
   border-radius: 10px; padding: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
-.login__marca { color: var(--azul-900); margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gris-300); }
+.login__tarjeta { overflow: hidden; position: relative; }
+.login__tarjeta::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 5px;
+  background: linear-gradient(90deg, var(--logo-azul) 0 70%, var(--logo-rojo) 70% 88%, var(--logo-amarillo) 88% 100%);
+}
+.login__marca { display: flex; justify-content: center; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--gris-300); }
 .login__titulo { font-size: 1.2rem; margin-bottom: 1.25rem; }
 
 /* ---------- Encabezado de página ---------- */
@@ -194,7 +223,7 @@ a.boton { text-decoration: none; }
 .alerta__cerrar { background: none; border: 0; font-size: 1.2rem; line-height: 1; cursor: pointer; color: inherit; opacity: 0.7; }
 .alerta__cerrar:hover { opacity: 1; }
 .boton--peligro { background: var(--rojo-700); color: var(--blanco); }
-.boton--peligro:hover:not(:disabled) { background: #7f1616; }
+.boton--peligro:hover:not(:disabled) { background: #9a0008; }
 .texto-suave { color: var(--gris-500); font-size: 0.9rem; }
 
 /* ---------- Ventana modal ---------- */
@@ -257,8 +286,8 @@ a.boton { text-decoration: none; }
 
 /* ---------- Comprobante ---------- */
 .comprobante__encabezado {
-  display: flex; justify-content: space-between; align-items: flex-start;
-  padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 2px solid var(--azul-900); color: var(--azul-900);
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 2px solid var(--azul-700); color: var(--azul-900);
 }
 .comprobante__numero { display: flex; flex-direction: column; align-items: flex-end; }
 .comprobante__numero strong { font-size: 1.3rem; }

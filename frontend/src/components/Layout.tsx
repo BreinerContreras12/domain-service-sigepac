@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { Marca } from './Marca'
 
 /** Estructura común de las páginas internas: barra superior, menú lateral y contenido. */
 export function Layout() {
@@ -8,15 +9,13 @@ export function Layout() {
 
   return (
     <div className="app">
+      <div className="franja-logo" />
       <header className="barra">
-        <div className="marca">
-          <span className="marca__sigla">SIGEPAC</span>
-          <span className="marca__texto">Administración de la plaza cívica</span>
-        </div>
+        <Marca />
         <div className="barra__usuario">
           <span>
             {usuario?.username}
-            <span className="etiqueta">{esAdmin ? 'Administrador' : 'Usuario'}</span>
+            <span className="etiqueta etiqueta--rol">{esAdmin ? 'Administrador' : 'Usuario'}</span>
           </span>
           <button className="boton boton--secundario" onClick={cerrarSesion}>
             Cerrar sesión

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/http'
+import { Marca } from '../components/Marca'
 
 export function LoginPage() {
   const { usuario, iniciarSesion } = useAuth()
@@ -35,9 +36,8 @@ export function LoginPage() {
   return (
     <div className="login">
       <form className="login__tarjeta" onSubmit={enviar} noValidate>
-        <div className="marca login__marca">
-          <span className="marca__sigla">SIGEPAC</span>
-          <span className="marca__texto">Administración de la plaza cívica</span>
+        <div className="login__marca">
+          <Marca tamano="grande" />
         </div>
 
         <h1 className="login__titulo">Iniciar sesión</h1>

@@ -1,5 +1,6 @@
 import type { ComprobantePagoResponse, DeudaResponse } from '../../api/cuentaApi'
 import type { NegocioResponse } from '../../api/negocioApi'
+import { Marca } from '../Marca'
 import { Modal } from '../Modal'
 import { formatoFecha, formatoPeriodo, formatoPesos, textoConcepto } from '../../utils/formato'
 
@@ -35,10 +36,7 @@ export function ComprobanteModal({ comprobante, negocio, deudas, onCerrar }: Pro
     >
       <div className="comprobante">
         <div className="comprobante__encabezado">
-          <div>
-            <div className="marca__sigla">SIGEPAC</div>
-            <div className="texto-suave">Administración de la plaza cívica</div>
-          </div>
+          <Marca />
           <div className="comprobante__numero">
             <span className="texto-suave">Pago N.º</span>
             <strong>{pago.id}</strong>
