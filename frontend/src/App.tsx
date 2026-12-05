@@ -4,6 +4,7 @@ import { RutaProtegida } from './auth/RutaProtegida'
 import { Layout } from './components/Layout'
 import { InicioPage } from './pages/InicioPage'
 import { LoginPage } from './pages/LoginPage'
+import { NegocioFormPage } from './pages/NegocioFormPage'
 import { NegociosPage } from './pages/NegociosPage'
 
 export default function App() {
@@ -16,6 +17,8 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<InicioPage />} />
               <Route path="negocios" element={<NegociosPage />} />
+              <Route path="negocios/nuevo" element={<NegocioFormPage />} />
+              <Route path="negocios/:id/editar" element={<NegocioFormPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -13,6 +13,15 @@ export interface NegocioResponse {
   telefonoPropietario: string | null
 }
 
+/** Cuerpo de POST /api/negocios y PUT /api/negocios/{id} (NegocioRequest en Java). */
+export interface NegocioRequest {
+  nombre: string
+  local: string
+  documentoPropietario: string
+  nombrePropietario: string
+  telefonoPropietario: string | null
+}
+
 export interface ResumenNegocioResponse {
   negocio: NegocioResponse
   saldoPendiente: number
@@ -51,6 +60,13 @@ function queryString(f: FiltrosNegocio): string {
 }
 
 export const negocioApi = {
+  /** HU-11 / HU-12 */
   buscar: (filtros: FiltrosNegocio) =>
     peticion<PaginaNegociosResponse>('GET', `/api/negocios?${queryString(filtros)}`),
+
+  /** HU-8: consultar, registrar, editar y dar de baja (baja lógica: queda INACTIVO). */
+  obtener: (id: number) => peticion<NegocioResponse>('GET', `/api/negocios/${id}`),
+  crear: (datos: NegocioRequest) => peticion<NegocioResponse>('POST', '/api/negocios', datos),
+  editar: (id: number, datos: NegocioRequest) => peticion<NegocioResponse>('PUT', `/api/negocios/${id}`, datos),
+  darDeBaja: (id: number) => peticion<NegocioResponse>('DELETE', `/api/negocios/${id}`),
 }

@@ -158,3 +158,51 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .paginacion__tamano { display: inline-flex; align-items: center; gap: 0.5rem; }
 .paginacion__tamano .campo__control { padding: 0.3rem 0.5rem; }
 .paginacion .boton { padding: 0.35rem 0.8rem; }
+
+/* ---------- Formularios ---------- */
+.formulario-pagina { max-width: 900px; }
+.volver { display: inline-block; margin-bottom: 0.75rem; color: var(--azul-600); text-decoration: none; font-size: 0.9rem; }
+.volver:hover { text-decoration: underline; }
+.grupo { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
+.grupo__titulo {
+  font-weight: 600; color: var(--azul-900); padding: 0 0 0.5rem; margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--gris-100); width: 100%;
+}
+.rejilla { display: grid; gap: 0 1rem; }
+.rejilla--2-1 { grid-template-columns: 2fr 1fr; }
+.rejilla--3 { grid-template-columns: 1fr 1.5fr 1fr; }
+.campo__ayuda { font-size: 0.78rem; color: var(--gris-500); }
+.campo__error { font-size: 0.78rem; color: var(--rojo-700); }
+.campo--error .campo__control { border-color: var(--rojo-700); }
+.obligatorio { color: var(--rojo-700); }
+.mayusculas { text-transform: uppercase; }
+.campo__control:disabled { background: var(--gris-100); color: var(--gris-500); }
+.formulario__acciones { display: flex; justify-content: flex-end; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--gris-100); }
+a.boton { text-decoration: none; }
+
+/* ---------- Acciones en tabla ---------- */
+.tabla .acciones { text-align: right; white-space: nowrap; }
+.enlace-accion {
+  background: none; border: 0; padding: 0 0 0 0.9rem; font: inherit; font-size: 0.85rem;
+  color: var(--azul-600); cursor: pointer; text-decoration: none; font-weight: 500;
+}
+.enlace-accion:hover { text-decoration: underline; }
+.enlace-accion--peligro { color: var(--rojo-700); }
+
+/* ---------- Alertas cerrables y botón de peligro ---------- */
+.alerta--cerrable { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.alerta__cerrar { background: none; border: 0; font-size: 1.2rem; line-height: 1; cursor: pointer; color: inherit; opacity: 0.7; }
+.alerta__cerrar:hover { opacity: 1; }
+.boton--peligro { background: var(--rojo-700); color: var(--blanco); }
+.boton--peligro:hover:not(:disabled) { background: #7f1616; }
+.texto-suave { color: var(--gris-500); font-size: 0.9rem; }
+
+/* ---------- Ventana modal ---------- */
+.modal__fondo {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+  display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+}
+.modal { background: var(--blanco); border-radius: 10px; width: 100%; max-width: 460px; padding: 1.5rem; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); }
+.modal__titulo { font-size: 1.15rem; color: var(--azul-900); margin-bottom: 0.75rem; }
+.modal__cuerpo p { margin: 0 0 0.75rem; }
+.modal__acciones { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }

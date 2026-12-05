@@ -39,9 +39,9 @@ src/
     AuthContext.tsx  Estado global de la sesión: iniciar, cerrar, vencimiento automático
     jwt.ts           Lee los datos del token (usuario, roles, vencimiento)
     RutaProtegida.tsx  Impide entrar a páginas internas sin sesión
-  components/   Piezas reutilizables (Layout: barra superior y menú)
+  components/   Piezas reutilizables (Layout: barra y menú · Confirmacion: ventana para acciones delicadas)
   pages/        Una pantalla por archivo (Login, Inicio, Negocios, …)
-  utils/        Formatos de presentación (pesos colombianos)
+  utils/        Formatos (pesos colombianos) y validaciones de formularios
   styles.css    Estilos globales y paleta de colores
 ```
 
@@ -54,11 +54,21 @@ petición HTTP; solo llaman funciones de `api/`. Si cambia una URL o el formato 
 |---|---|---|---|
 | Login | `/login` | — | `POST /api/auth/login` (AuthCore) |
 | Negocios: listado y búsqueda | `/negocios` | HU-11, HU-12 | `GET /api/negocios?nombre&local&documento&conSaldo&incluirInactivos&pagina&tamano` |
+| Registrar negocio | `/negocios/nuevo` | HU-8 | `POST /api/negocios` |
+| Editar negocio | `/negocios/:id/editar` | HU-8 | `GET` y `PUT /api/negocios/{id}` |
+| Dar de baja (ventana de confirmación en el listado) | `/negocios` | HU-8 | `DELETE /api/negocios/{id}` |
 
 En **Negocios**, los filtros se guardan en la URL (por ejemplo `/negocios?nombre=pan&conSaldo=true`), así que la
 búsqueda sobrevive a una recarga y funciona con los botones atrás/adelante. Los filtros vacíos no se envían, porque
 el backend responde 400 ante un filtro vacío. Local y documento se envían en mayúsculas y buscan coincidencia exacta;
 el nombre busca por "contiene".
+
+**Validaciones del formulario de negocio** (`utils/validacionNegocio.ts`): repiten las reglas de los objetos de valor
+del dominio (`CodigoLocal`, `Documento`, `Propietario`, `Negocio`) para avisar antes de enviar. La regla que manda sigue
+siendo la del backend: si responde 409 (local ocupado, negocio con saldo, negocio inactivo), se muestra su mensaje.
+
+**Baja lógica:** el negocio no se borra; queda `INACTIVO`, conserva su historial y libera el local. Si tiene saldo
+pendiente, el backend responde 409 con el saldo y la ventana lo muestra.
 
 ## Cómo ejecutarlo
 

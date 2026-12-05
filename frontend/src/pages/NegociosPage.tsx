@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Confirmacion } from '../components/Confirmacion'
 import { ApiError } from '../api/http'
 import { negocioApi } from '../api/negocioApi'
-import type { FiltrosNegocio, PaginaNegociosResponse } from '../api/negocioApi'
+import type { FiltrosNegocio, PaginaNegociosResponse, ResumenNegocioResponse } from '../api/negocioApi'
 import { formatoPesos } from '../utils/formato'
 
 const TAMANOS = [10, 20, 50, 100]
@@ -48,6 +49,20 @@ export function NegociosPage() {
   const [datos, setDatos] = useState<PaginaNegociosResponse | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<ApiError | null>(null)
+  const [recarga, setRecarga] = useState(0)
+
+  // Mensaje de éxito que deja el formulario al volver (registrar / editar).
+  const ubicacion = useLocation()
+  const navegar = useNavigate()
+  const [mensaje, setMensaje] = useState<string | null>((ubicacion.state as { mensaje?: string } | null)?.mensaje ?? null)
+  useEffect(() => {
+    if (ubicacion.state) navegar(ubicacion.pathname + ubicacion.search, { replace: true, state: null })
+  }, [ubicacion, navegar])
+
+  // HU-8: baja lógica con confirmación.
+  const [aDarDeBaja, setADarDeBaja] = useState<ResumenNegocioResponse | null>(null)
+  const [procesandoBaja, setProcesandoBaja] = useState(false)
+  const [errorBaja, setErrorBaja] = useState<ApiError | null>(null)
 
   useEffect(() => {
     let vigente = true
@@ -63,7 +78,28 @@ export function NegociosPage() {
     return () => {
       vigente = false
     }
-  }, [claveBusqueda])
+  }, [claveBusqueda, recarga])
+
+  function abrirBaja(r: ResumenNegocioResponse) {
+    setErrorBaja(null)
+    setADarDeBaja(r)
+  }
+
+  async function confirmarBaja() {
+    if (!aDarDeBaja) return
+    setProcesandoBaja(true)
+    setErrorBaja(null)
+    try {
+      const n = await negocioApi.darDeBaja(aDarDeBaja.negocio.id)
+      setADarDeBaja(null)
+      setMensaje(`«${n.nombre}» fue dado de baja. El local ${n.local} quedó libre.`)
+      setRecarga((x) => x + 1)
+    } catch (e) {
+      setErrorBaja(e instanceof ApiError ? e : new ApiError(0, String(e)))
+    } finally {
+      setProcesandoBaja(false)
+    }
+  }
 
   function aplicar(nuevos: FiltrosNegocio) {
     setParams(escribirFiltros(nuevos))
@@ -91,7 +127,19 @@ export function NegociosPage() {
           <h1 className="pagina__titulo">Negocios</h1>
           <p className="pagina__subtitulo">Locales de la plaza, su propietario y el saldo pendiente.</p>
         </div>
+        <Link to="/negocios/nuevo" className="boton boton--primario">
+          + Registrar negocio
+        </Link>
       </div>
+
+      {mensaje && (
+        <div className="alerta alerta--exito alerta--cerrable" role="status">
+          <span>{mensaje}</span>
+          <button className="alerta__cerrar" onClick={() => setMensaje(null)} aria-label="Cerrar">
+            ×
+          </button>
+        </div>
+      )}
 
       <form className="tarjeta filtros" onSubmit={buscar}>
         <label className="campo">
@@ -180,24 +228,27 @@ export function NegociosPage() {
               <th>Teléfono</th>
               <th>Estado</th>
               <th className="num">Saldo pendiente</th>
+              <th className="acciones">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {cargando && !datos && (
               <tr>
-                <td colSpan={7} className="tabla__vacia">
+                <td colSpan={8} className="tabla__vacia">
                   Cargando…
                 </td>
               </tr>
             )}
             {datos && datos.contenido.length === 0 && (
               <tr>
-                <td colSpan={7} className="tabla__vacia">
+                <td colSpan={8} className="tabla__vacia">
                   {hayFiltros ? 'Ningún negocio coincide con los filtros.' : 'Aún no hay negocios registrados.'}
                 </td>
               </tr>
             )}
-            {datos?.contenido.map(({ negocio: n, saldoPendiente }) => (
+            {datos?.contenido.map((resumen) => {
+              const { negocio: n, saldoPendiente } = resumen
+              return (
               <tr key={n.id} className={n.estado === 'INACTIVO' ? 'fila--inactiva' : undefined}>
                 <td className="fuerte">{n.local}</td>
                 <td>{n.nombre}</td>
@@ -212,8 +263,21 @@ export function NegociosPage() {
                 <td className={`num ${saldoPendiente > 0 ? 'saldo--debe' : 'saldo--aldia'}`}>
                   {formatoPesos(saldoPendiente)}
                 </td>
+                <td className="acciones">
+                  {n.estado === 'ACTIVO' && (
+                    <>
+                      <Link to={`/negocios/${n.id}/editar`} className="enlace-accion">
+                        Editar
+                      </Link>
+                      <button className="enlace-accion enlace-accion--peligro" onClick={() => abrirBaja(resumen)}>
+                        Dar de baja
+                      </button>
+                    </>
+                  )}
+                </td>
               </tr>
-            ))}
+              )
+            })}
           </tbody>
         </table>
 
@@ -259,6 +323,40 @@ export function NegociosPage() {
           </div>
         )}
       </div>
+
+      {aDarDeBaja && (
+        <Confirmacion
+          titulo="Dar de baja negocio"
+          textoConfirmar="Dar de baja"
+          peligro
+          procesando={procesandoBaja}
+          onConfirmar={confirmarBaja}
+          onCancelar={() => setADarDeBaja(null)}
+          error={
+            errorBaja && (
+              <>
+                {errorBaja.message}
+                {errorBaja.detalles.map((d) => (
+                  <div key={d}>{d}</div>
+                ))}
+              </>
+            )
+          }
+        >
+          <p>
+            ¿Dar de baja <strong>{aDarDeBaja.negocio.nombre}</strong> (local {aDarDeBaja.negocio.local})?
+          </p>
+          <p className="texto-suave">
+            El negocio no se borra: queda como <em>dado de baja</em>, conserva su historial y el local queda libre para
+            otro negocio. Solo se permite si no tiene saldo pendiente.
+          </p>
+          {aDarDeBaja.saldoPendiente > 0 && (
+            <div className="alerta alerta--aviso">
+              Este negocio debe {formatoPesos(aDarDeBaja.saldoPendiente)}. El sistema rechazará la baja hasta que se pague.
+            </div>
+          )}
+        </Confirmacion>
+      )}
     </section>
   )
 }
