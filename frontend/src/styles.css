@@ -206,3 +206,74 @@ a.boton { text-decoration: none; }
 .modal__titulo { font-size: 1.15rem; color: var(--azul-900); margin-bottom: 0.75rem; }
 .modal__cuerpo p { margin: 0 0 0.75rem; }
 .modal__acciones { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+
+/* ---------- Estado de cuenta ---------- */
+.acciones-pagina { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.pagina__titulo .insignia { vertical-align: middle; margin-left: 0.4rem; font-size: 0.75rem; }
+.enlace-nombre { color: var(--azul-700); text-decoration: none; font-weight: 500; }
+.enlace-nombre:hover { text-decoration: underline; }
+
+.indicadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+.indicador {
+  background: var(--blanco); border: 1px solid var(--gris-300); border-radius: var(--radio);
+  box-shadow: var(--sombra); padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.25rem;
+  border-top: 3px solid var(--azul-600);
+}
+.indicador__etiqueta { font-size: 0.8rem; color: var(--gris-500); text-transform: uppercase; letter-spacing: 0.03em; font-weight: 600; }
+.indicador__valor { font-size: 1.45rem; font-weight: 600; color: var(--gris-900); font-variant-numeric: tabular-nums; }
+.indicador--debe { border-top-color: var(--rojo-700); }
+.indicador--debe .indicador__valor { color: var(--rojo-700); }
+.indicador--aldia { border-top-color: var(--verde-700); }
+.indicador--aldia .indicador__valor { color: var(--verde-700); }
+
+.seccion { margin-bottom: 1.25rem; }
+.seccion__titulo { font-size: 1rem; color: var(--azul-900); padding: 0.9rem 1rem; border-bottom: 1px solid var(--gris-300); }
+.fila--anulada td { color: var(--gris-500); }
+.fila--anulada .monto { text-decoration: line-through; }
+.aplicaciones { font-size: 0.82rem; color: var(--gris-700); }
+.insignia--pendiente { background: var(--rojo-50); color: var(--rojo-700); }
+.insignia--parcial { background: var(--ambar-50); color: var(--ambar-700); }
+.insignia--anulado { background: var(--gris-100); color: var(--gris-500); text-decoration: line-through; }
+
+/* ---------- Formularios en ventanas ---------- */
+.modal--amplio { max-width: 620px; }
+.rejilla--2 { grid-template-columns: 1fr 1fr; }
+.capitalizar { text-transform: capitalize; }
+.control-con-boton { display: flex; gap: 0.4rem; }
+.control-con-boton .campo__control { flex: 1; min-width: 0; }
+.control-con-boton .boton { padding: 0.4rem 0.75rem; }
+.bloque { display: block; margin: -0.5rem 0 0.75rem; }
+.nota { margin: 0; }
+.saldo-destacado {
+  display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; margin-bottom: 1rem;
+  background: var(--azul-50); border-radius: var(--radio); color: var(--azul-900);
+}
+.saldo-destacado strong { font-size: 1.15rem; }
+.resumen-deuda {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem;
+  padding: 0.75rem 1rem; background: var(--gris-100); border-radius: var(--radio);
+}
+.resumen-deuda div { display: flex; flex-direction: column; font-size: 0.9rem; }
+
+/* ---------- Comprobante ---------- */
+.comprobante__encabezado {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 2px solid var(--azul-900); color: var(--azul-900);
+}
+.comprobante__numero { display: flex; flex-direction: column; align-items: flex-end; }
+.comprobante__numero strong { font-size: 1.3rem; }
+.comprobante__datos { display: grid; grid-template-columns: 130px 1fr; gap: 0.35rem 1rem; margin: 0 0 1rem; font-size: 0.9rem; }
+.comprobante__datos dt { color: var(--gris-500); }
+.comprobante__datos dd { margin: 0; }
+.comprobante__subtitulo { font-size: 0.85rem; color: var(--gris-700); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.4rem; }
+.tabla--compacta th, .tabla--compacta td { padding: 0.45rem 0.75rem; }
+.comprobante__saldos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--gris-300); }
+.comprobante__saldos div { display: flex; flex-direction: column; }
+.comprobante__saldos strong { font-size: 1.15rem; }
+
+@media print {
+  body * { visibility: hidden; }
+  .comprobante, .comprobante * { visibility: visible; }
+  .comprobante { position: absolute; left: 0; top: 0; width: 100%; padding: 1.5rem; }
+  .no-imprimir { display: none !important; }
+}

@@ -32,6 +32,7 @@ Navegador ──► http://localhost:5173  (Vite)
 ```
 src/
   api/          Comunicación con los servicios (un solo lugar donde se hace fetch)
+    cuentaApi.ts  Contratos de deudas, pagos y estado de cuenta
     http.ts       Cliente HTTP: agrega el token y traduce los errores a mensajes legibles
     authApi.ts    Contrato de AuthCore (login)
     negocioApi.ts Contratos de negocios en el Domain Service (mismos campos que los DTO de Java)
@@ -39,7 +40,8 @@ src/
     AuthContext.tsx  Estado global de la sesión: iniciar, cerrar, vencimiento automático
     jwt.ts           Lee los datos del token (usuario, roles, vencimiento)
     RutaProtegida.tsx  Impide entrar a páginas internas sin sesión
-  components/   Piezas reutilizables (Layout: barra y menú · Confirmacion: ventana para acciones delicadas)
+  components/   Piezas reutilizables (Layout, Modal, Confirmacion)
+    cuenta/       Ventanas del estado de cuenta: DeudaModal, PagoModal, ComprobanteModal
   pages/        Una pantalla por archivo (Login, Inicio, Negocios, …)
   utils/        Formatos (pesos colombianos) y validaciones de formularios
   styles.css    Estilos globales y paleta de colores
@@ -57,6 +59,10 @@ petición HTTP; solo llaman funciones de `api/`. Si cambia una URL o el formato 
 | Registrar negocio | `/negocios/nuevo` | HU-8 | `POST /api/negocios` |
 | Editar negocio | `/negocios/:id/editar` | HU-8 | `GET` y `PUT /api/negocios/{id}` |
 | Dar de baja (ventana de confirmación en el listado) | `/negocios` | HU-8 | `DELETE /api/negocios/{id}` |
+| Estado de cuenta | `/negocios/:id` | HU-10 | `GET /api/negocios/{id}/estado-cuenta` |
+| Registrar / corregir deuda (ventana) | `/negocios/:id` | HU-9 | `POST /api/negocios/{id}/deudas` · `PUT /api/deudas/{id}` |
+| Registrar pago + comprobante (ventana) | `/negocios/:id` | HU-10 | `POST /api/negocios/{id}/pagos` |
+| Anular pago (ventana de confirmación) | `/negocios/:id` | HU-10 | `POST /api/pagos/{id}/anulacion` |
 
 En **Negocios**, los filtros se guardan en la URL (por ejemplo `/negocios?nombre=pan&conSaldo=true`), así que la
 búsqueda sobrevive a una recarga y funciona con los botones atrás/adelante. Los filtros vacíos no se envían, porque
@@ -69,6 +75,11 @@ siendo la del backend: si responde 409 (local ocupado, negocio con saldo, negoci
 
 **Baja lógica:** el negocio no se borra; queda `INACTIVO`, conserva su historial y libera el local. Si tiene saldo
 pendiente, el backend responde 409 con el saldo y la ventana lo muestra.
+
+**Estado de cuenta:** el frontend **no calcula saldos ni reparte pagos**. Envía solo fecha y monto; el dominio
+(`AplicacionPagoService`) aplica el pago a las deudas más antiguas primero y devuelve un comprobante con el saldo anterior,
+el nuevo y cada abono. Después de cada operación la página vuelve a pedir el estado de cuenta, así lo que se ve siempre
+coincide con lo que calculó el backend. Los pagos no se editan ni se borran: se anulan y quedan tachados en el historial.
 
 ## Cómo ejecutarlo
 

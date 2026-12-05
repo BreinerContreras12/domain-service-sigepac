@@ -251,7 +251,11 @@ export function NegociosPage() {
               return (
               <tr key={n.id} className={n.estado === 'INACTIVO' ? 'fila--inactiva' : undefined}>
                 <td className="fuerte">{n.local}</td>
-                <td>{n.nombre}</td>
+                <td>
+                  <Link to={`/negocios/${n.id}`} className="enlace-nombre">
+                    {n.nombre}
+                  </Link>
+                </td>
                 <td>{n.nombrePropietario}</td>
                 <td>{n.documentoPropietario}</td>
                 <td>{n.telefonoPropietario || '—'}</td>
@@ -264,6 +268,9 @@ export function NegociosPage() {
                   {formatoPesos(saldoPendiente)}
                 </td>
                 <td className="acciones">
+                  <Link to={`/negocios/${n.id}`} className="enlace-accion">
+                    Estado de cuenta
+                  </Link>
                   {n.estado === 'ACTIVO' && (
                     <>
                       <Link to={`/negocios/${n.id}/editar`} className="enlace-accion">
