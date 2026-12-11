@@ -83,28 +83,53 @@ coincide con lo que calculó el backend. Los pagos no se editan ni se borran: se
 
 ## Cómo ejecutarlo
 
-Requisitos: Node.js 18 o superior, y los dos backends encendidos **con la misma clave JWT**.
+### Opción rápida (Windows): un solo comando
 
-```bash
+Requisitos: MySQL encendido en el puerto 3306, Java 17+, Node.js 18+, y el repositorio de AuthCore clonado en
+`Escritorio\authcore`. Desde la carpeta `domain-service-sigepac`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\iniciar-sigepac.ps1
+```
+
+El script abre una ventana para cada servicio (AuthCore, Domain Service y frontend), usa la misma clave JWT en los
+dos backends, espera a que respondan y abre el navegador en http://localhost:5173 (usuario `admin`, clave `admin123`).
+Si su MySQL tiene otro usuario o clave: `... iniciar-sigepac.ps1 -MySqlUsuario root -MySqlClave MiClave`.
+
+**Los datos se conservan.** Por defecto el Domain Service usa H2 en memoria y todo se borra al apagarlo. El script
+le indica que use MySQL local (base `sigepac_db`, creada sola la primera vez) mediante variables de entorno, sin
+cambiar el código del backend. Para apagar todo, cierre las tres ventanas (o `Ctrl + C` en cada una).
+
+### Opción manual
+
+```powershell
 # 1) AuthCore (puerto 8081)
-JWT_SECRET='<clave compartida de al menos 48 caracteres>' ./gradlew bootRun
+cd $HOME\Desktop\authcore
+$env:JWT_SECRET = "sigepac-clave-compartida-desarrollo-local-grupo4-2026-xyz"
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/authcore_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true"
+$env:SPRING_DATASOURCE_USERNAME = "root"
+$env:SPRING_DATASOURCE_PASSWORD = "admin"
+.\gradlew.bat bootRun
 
-# 2) Domain Service (puerto 8082)
-JWT_SECRET='<la misma clave>' mvn spring-boot:run
+# 2) Domain Service (puerto 8082), en otra ventana
+cd $HOME\Desktop\domain-service-sigepac
+$env:JWT_SECRET_BASE64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("sigepac-clave-compartida-desarrollo-local-grupo4-2026-xyz"))
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/sigepac_db?useSSL=false&serverTimezone=America/Bogota&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true"
+$env:SPRING_DATASOURCE_USERNAME = "root"
+$env:SPRING_DATASOURCE_PASSWORD = "admin"
+.\mvnw.cmd spring-boot:run
 
-# 3) Frontend (puerto 5173)
-cd frontend
+# 3) Frontend (puerto 5173), en otra ventana
+cd $HOME\Desktop\domain-service-sigepac\frontend
 npm install
 npm run dev
 ```
 
-Abrir http://localhost:5173. AuthCore crea un usuario `admin` al arrancar la primera vez (ver el log de AuthCore).
-
 Si los servicios corren en otra máquina (por ejemplo, EC2):
 
-```bash
-AUTHCORE_URL=http://<ip>:8081 DOMAIN_URL=http://<ip>:8082 npm run dev
+```powershell
+$env:AUTHCORE_URL = "http://<ip>:8081"; $env:DOMAIN_URL = "http://<ip>:8082"; npm run dev
 ```
 
-> **Importante:** AuthCore y Domain Service deben arrancar con el mismo `JWT_SECRET`. Si no, el login funciona
+> **Importante:** AuthCore y Domain Service deben arrancar con la misma clave JWT. Si no, el login funciona
 > pero el Domain Service responde 401 a todo, porque no reconoce la firma del token.

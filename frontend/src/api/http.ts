@@ -56,9 +56,28 @@ export async function peticion<T>(metodo: Metodo, ruta: string, cuerpo?: unknown
 
   if (!respuesta.ok) {
     if (respuesta.status === 401 && token) alNoAutorizado()
-    throw new ApiError(respuesta.status, mensajeDeError(respuesta.status, datos), detallesDeError(datos))
+    throw new ApiError(
+      respuesta.status,
+      formatearMontos(mensajeDeError(respuesta.status, datos)),
+      detallesDeError(datos).map(formatearMontos),
+    )
   }
   return datos as T
+}
+
+/**
+ * El backend escribe los montos en sus mensajes como BigDecimal ("2160000.00").
+ * Aquí se muestran en pesos colombianos ("$ 2.160.000") para que el usuario los lea fácilmente.
+ * También se escriben en minúscula los conceptos (ALQUILER -> alquiler).
+ */
+const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 2 })
+export function formatearMontos(texto: string): string {
+  return texto
+    .replace(/(?<![\d.-])(\d+)\.(\d{2})(?![\d.])/g, (_, entero: string, decimales: string) =>
+      pesos.format(Number(`${entero}.${decimales}`)),
+    )
+    .replace(/\bADMINISTRACION\b/g, 'administración')
+    .replace(/\bALQUILER\b/g, 'alquiler')
 }
 
 function intentarJson(texto: string): unknown {
