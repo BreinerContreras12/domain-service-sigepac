@@ -300,6 +300,36 @@ a.boton { text-decoration: none; }
 .comprobante__saldos div { display: flex; flex-direction: column; }
 .comprobante__saldos strong { font-size: 1.15rem; }
 
+/* ---------- Pantallas angostas (portátil pequeño, proyector, tablet) ---------- */
+@media (max-width: 960px) {
+  .app__cuerpo { flex-direction: column; }
+  .menu {
+    width: auto; flex-direction: row; gap: 0.25rem; padding: 0.5rem 1rem;
+    border-right: 0; border-bottom: 1px solid var(--gris-300); overflow-x: auto;
+  }
+  .menu__enlace.active { box-shadow: inset 0 -3px 0 var(--logo-azul); }
+  .contenido { padding: 1.25rem 1rem; max-width: none; }
+  .filtros { grid-template-columns: 1fr 1fr; }
+  .pagina__encabezado { flex-wrap: wrap; }
+  .acciones-pagina { justify-content: flex-start; }
+  .pagina__encabezado > .boton, .acciones-pagina { margin-bottom: 1rem; }
+  .rejilla--3, .rejilla--2-1 { grid-template-columns: 1fr 1fr; }
+  .paginacion { flex-wrap: wrap; }
+}
+
+@media (max-width: 640px) {
+  .barra { padding: 0.5rem 0.75rem; gap: 0.5rem; }
+  .marca__texto, .barra__usuario .etiqueta { display: none; }
+  .barra__usuario { gap: 0.5rem; }
+  .filtros, .rejilla--3, .rejilla--2-1, .rejilla--2, .indicadores, .resumen-deuda { grid-template-columns: 1fr; }
+  .filtros__pie { flex-wrap: wrap; gap: 0.75rem; }
+  .indicador__valor { font-size: 1.25rem; }
+  .pagina__titulo { font-size: 1.3rem; }
+  .paginacion__controles { flex-wrap: wrap; gap: 0.5rem; }
+  .comprobante__datos { grid-template-columns: 1fr; gap: 0.1rem; }
+  .comprobante__datos dd { margin-bottom: 0.4rem; }
+}
+
 @media print {
   body * { visibility: hidden; }
   .comprobante, .comprobante * { visibility: visible; }
